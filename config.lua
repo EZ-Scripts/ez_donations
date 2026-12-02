@@ -39,7 +39,7 @@ Config.RedeemActions = {
                     { item = "cigar_bundle_goldmoney", amount = 10},
                 },
                 currency = {
-                    ["0"] = 2500,
+                    ["0"] = 0,
                 },
             },
             ["outlaw"] = {
@@ -49,7 +49,7 @@ Config.RedeemActions = {
                     { item = "consumable_bundle_whitechampagne", amount = 25},
                 },
                 currency = {
-                    ["0"] = 6000,
+                    ["0"] = 0,
                     ["1"] = 25
                 },
                 inventoryincrease = 50
@@ -63,7 +63,7 @@ Config.RedeemActions = {
                     { item = "medical_gold_bandage", amount = 25},
                 },
                 currency = {
-                    ["0"] = 20000,
+                    ["0"] = 0,
                     ["1"] = 150
                 },
                 wagon = {
@@ -100,7 +100,7 @@ Config.RedeemActions = {
                     ["1"] = 0
                 },
             },]]
-            ["seasonal"] = {
+            --[[["seasonal"] = { -- Halloween
                 items = {
                     { item = "consumable_vampireshot_halloween", amount = 10},
                     { item = "consumable_halloween_cakepop", amount = 10},
@@ -112,6 +112,31 @@ Config.RedeemActions = {
                 currency = {
                     ["0"] = 2500, -- Cash
                     ["1"] = 0 -- Gold
+                },
+            },]]
+            ["seasonal"] = {
+                items = {
+                    { item = "christmas_mistletoe_magic", amount = 20},
+                    { item = "christmas_chewing_tobacco", amount = 20},
+                    { item = "christmas_sugar_cubes", amount = 20},
+                    { item = "christmas_winter_lantern_jelly", amount = 20},
+                },
+                currency = {
+                    ["0"] = 0, -- Cash
+                    ["1"] = 0 -- Gold
+                },
+            },
+            ["seasonal2"] = {
+                items = {
+                    { item = "christmas_peppermint_cigar", amount = 20},
+                    { item = "christmas_peppermint_bliss_tini", amount = 20},
+                    { item = "christmas_merry_mints", amount = 20},
+                    { item = "christmas_peppermint_brittle", amount = 20},
+                    { item = "melee_xmascandycane", amount = 1},
+                },
+                currency = {
+                    ["0"] = 0, -- Cash
+                    ["1"] = 50 -- Gold
                 },
             },
         }
