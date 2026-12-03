@@ -116,10 +116,26 @@ Config.RedeemActions = {
             },]]
             ["seasonal"] = {
                 items = {
+<<<<<<< Updated upstream
                     { item = "christmas_mistletoe_magic", amount = 20},
                     { item = "christmas_chewing_tobacco", amount = 20},
                     { item = "christmas_sugar_cubes", amount = 20},
                     { item = "christmas_winter_lantern_jelly", amount = 20},
+=======
+                    {
+                        item = "WEAPON_SNIPERRIFLE_CARCANO",
+                        amount = 1,
+                        label = 'The Nutcracker',
+                        description = '"Wrapped in cheer, loaded with mischief."',
+                        serial_number = "XMAS2026",
+                        comps = '{"STOCK_SKIN":"ez_carcano_christmas","STRAP":"COMPONENT_REPEATER_STRAP01","SIGHT_MATERIAL":"COMPONENT_LONGARM_SIGHT_MATERIAL_7","CYLINDER_MATERIAL":"COMPONENT_LONGARM_CYLINDER_MATERIAL_7","SCOPE":"COMPONENT_RIFLE_SCOPE03","CLIP":"COMPONENT_RIFLE_CARCANO_CLIP","FRAME_MATERIAL":"COMPONENT_LONGARM_FRAME_MATERIAL_7","BARREL_MATERIAL":"COMPONENT_LONGARM_BARREL_MATERIAL_7","TRIGGER_MATERIAL":"COMPONENT_LONGARM_TRIGGER_MATERIAL_10","BARREL_RIFLING":"COMPONENT_LONGARM_BARREL_RIFLING_1","SIGHT":"COMPONENT_RIFLE_CARCANO_SIGHT_WIDE"}',
+                    },
+                    { item = "christmas_mistletoe_magic", amount = 15},
+                    { item = "christmas_chewing_tobacco", amount = 15},
+                    { item = "christmas_sugar_cubes", amount = 15},
+                    { item = "christmas_winter_lantern_jelly", amount = 15},
+                    { item = "empty_present", amount = 15},
+>>>>>>> Stashed changes
                 },
                 currency = {
                     ["0"] = 0, -- Cash
@@ -128,11 +144,43 @@ Config.RedeemActions = {
             },
             ["seasonal2"] = {
                 items = {
+<<<<<<< Updated upstream
+=======
+                    {
+                        item = "WEAPON_SNIPERRIFLE_CARCANO",
+                        amount = 1,
+                        label = 'Rudolph',
+                        description = '"A Christmas Carcano that calls down a blizzard when the fight turns against you."',
+                        serial_number = "XMAS2026",
+                        comps = '{"BARREL_ENGRAVING":"COMPONENT_LONGARM_BARREL_ENGRAVING_3","STOCK_SKIN":"ez_carcano_christmas","SIGHT_MATERIAL":"COMPONENT_LONGARM_SIGHT_MATERIAL_8","FRAME_ENGRAVING_MATERIAL":"COMPONENT_LONGARM_FRAME_ENGRAVING_MATERIAL_13","STRAP":"COMPONENT_REPEATER_STRAP01","FRAME_MATERIAL":"COMPONENT_LONGARM_FRAME_MATERIAL_8","BARREL_RIFLING":"COMPONENT_LONGARM_BARREL_RIFLING_1","BARREL_MATERIAL":"COMPONENT_LONGARM_BARREL_MATERIAL_8","CYLINDER_ENGRAVING":"COMPONENT_LONGARM_CYLINDER_ENGRAVING_1","SCOPE":"COMPONENT_RIFLE_SCOPE02","SIGHT":"COMPONENT_RIFLE_CARCANO_SIGHT_WIDE","CYLINDER_ENGRAVING_MATERIAL":"COMPONENT_LONGARM_CYLINDER_ENGRAVING_MATERIAL_13","CYLINDER_MATERIAL":"COMPONENT_LONGARM_CYLINDER_MATERIAL_8","FRAME_ENGRAVING":"COMPONENT_LONGARM_FRAME_ENGRAVING_3","TRIGGER_MATERIAL":"COMPONENT_LONGARM_TRIGGER_MATERIAL_7","BARREL_ENGRAVING_MATERIAL":"COMPONENT_LONGARM_BARREL_ENGRAVING_MATERIAL_13"}',
+                    },
+                    {
+                        item = "WEAPON_PISTOL_SEMIAUTO",
+                        amount = 1,
+                        label = 'Dasher',
+                        description = '"A little Christmas spirit wherever it’s drawn."',
+                        serial_number = "XMAS2026",
+                        comps = '{"CLIP":"COMPONENT_PISTOL_SEMIAUTO_CLIP", "BARREL_ENGRAVING":"COMPONENT_SHORTARM_BARREL_ENGRAVING_4","STOCK_SKIN":"ez_semipistol_christmas","SIGHT_MATERIAL":"COMPONENT_SHORTARM_SIGHT_MATERIAL_7","FRAME_ENGRAVING_MATERIAL":"COMPONENT_SHORTARM_FRAME_ENGRAVING_MATERIAL_14","FRAME_MATERIAL":"COMPONENT_SHORTARM_FRAME_MATERIAL_7","BARREL_RIFLING":"COMPONENT_SHORTARM_BARREL_RIFLING_1","BARREL_MATERIAL":"COMPONENT_SHORTARM_BARREL_MATERIAL_7","CYLINDER_ENGRAVING":"COMPONENT_SHORTARM_CYLINDER_ENGRAVING_4","BARREL":"COMPONENT_PISTOL_SEMIAUTO_BARREL_LONG","SIGHT":"COMPONENT_PISTOL_SEMIAUTO_SIGHT_WIDE","CYLINDER_ENGRAVING_MATERIAL":"COMPONENT_SHORTARM_CYLINDER_ENGRAVING_MATERIAL_14","CYLINDER_MATERIAL":"COMPONENT_SHORTARM_CYLINDER_MATERIAL_8","BARREL_ENGRAVING_MATERIAL":"COMPONENT_SHORTARM_BARREL_ENGRAVING_MATERIAL_14","TRIGGER_MATERIAL":"COMPONENT_SHORTARM_TRIGGER_MATERIAL_7","FRAME_ENGRAVING":"COMPONENT_SHORTARM_FRAME_ENGRAVING_4"}'
+                    },
+                    {
+                        item = "WEAPON_PISTOL_SEMIAUTO",
+                        amount = 1,
+                        label = 'Dancer',
+                        description = '"A pistol that makes sleigh bells ring when you whisper its name."',
+                        serial_number = "XMAS2026",
+                        comps = '{"CLIP":"COMPONENT_PISTOL_SEMIAUTO_CLIP","FRAME_MATERIAL":"COMPONENT_SHORTARM_FRAME_MATERIAL_8","BARREL_RIFLING":"COMPONENT_SHORTARM_BARREL_RIFLING_1","BARREL_ENGRAVING":"COMPONENT_SHORTARM_BARREL_ENGRAVING_4","BARREL":"COMPONENT_PISTOL_SEMIAUTO_BARREL_LONG","SIGHT":"COMPONENT_PISTOL_SEMIAUTO_SIGHT_WIDE","TRIGGER_MATERIAL":"COMPONENT_SHORTARM_TRIGGER_MATERIAL_7","SIGHT_MATERIAL":"COMPONENT_SHORTARM_SIGHT_MATERIAL_8","BARREL_ENGRAVING_MATERIAL":"COMPONENT_SHORTARM_BARREL_ENGRAVING_MATERIAL_13","CYLINDER_MATERIAL":"COMPONENT_SHORTARM_CYLINDER_MATERIAL_7","FRAME_ENGRAVING_MATERIAL":"COMPONENT_SHORTARM_FRAME_ENGRAVING_MATERIAL_13","STOCK_SKIN":"ez_semipistol_christmas","BARREL_MATERIAL":"COMPONENT_SHORTARM_BARREL_MATERIAL_8","FRAME_ENGRAVING":"COMPONENT_SHORTARM_FRAME_ENGRAVING_4"}'
+                    },
+                    { item = "melee_xmascandycane", amount = 1},
+>>>>>>> Stashed changes
                     { item = "christmas_peppermint_cigar", amount = 20},
                     { item = "christmas_peppermint_bliss_tini", amount = 20},
                     { item = "christmas_merry_mints", amount = 20},
                     { item = "christmas_peppermint_brittle", amount = 20},
+<<<<<<< Updated upstream
                     { item = "melee_xmascandycane", amount = 1},
+=======
+                    { item = "empty_present", amount = 20},
+>>>>>>> Stashed changes
                 },
                 currency = {
                     ["0"] = 0, -- Cash
@@ -157,6 +205,7 @@ Config.RedeemActions = {
             if string.sub(itemData.item, 1, string.len("WEAPON_")) == "WEAPON_" then
                 local canCarry = VORPInv:canCarryWeapons(src, itemData.amount, nil, itemData.item)
                 if not canCarry then
+                    print(itemData.item)
                     return false, "You cannot carry all the weapons in this bundle."
                 end
             else
@@ -165,6 +214,7 @@ Config.RedeemActions = {
                 local canCarry2 = VORPInv:canCarryItem(src, itemData.item, itemData.amount) --cancarry item limit
 
                 if not itemCheck or not canCarry or not canCarry2 then
+                    print(itemData.item)
                     return false, "You cannot carry all the items in this bundle."
                 end
             end
@@ -172,7 +222,7 @@ Config.RedeemActions = {
         for _, itemData in ipairs(bundle.items) do
             if string.sub(itemData.item, 1, string.len("WEAPON_")) == "WEAPON_" then
                 for i=1, itemData.amount do
-                    local sa =  (itemData.serial_number or itemData.item) .. "-char" .. character.charIdentifier .. "-" .. i .. "-" .. code .. "-" .. math.random(100000, 999999)
+                    local sa =  (itemData.serial_number or itemData.item) .. "-C" .. character.charIdentifier .. "-" .. i .. "-" .. code .. "-" .. math.random(1000, 9999)
                     VORPInv:createWeapon(src, itemData.item, {}, {}, json.decode(itemData.comps or "[]") or {}, function(success)
                     end, nil, sa, itemData.label or nil, itemData.description or nil)
                 end
