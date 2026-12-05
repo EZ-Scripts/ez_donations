@@ -116,10 +116,6 @@ Config.RedeemActions = {
             },]]
             ["seasonal"] = {
                 items = {
-                    { item = "christmas_mistletoe_magic", amount = 20},
-                    { item = "christmas_chewing_tobacco", amount = 20},
-                    { item = "christmas_sugar_cubes", amount = 20},
-                    { item = "christmas_winter_lantern_jelly", amount = 20},
                     {
                         item = "WEAPON_SNIPERRIFLE_CARCANO",
                         amount = 1,
