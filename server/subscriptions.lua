@@ -201,9 +201,8 @@ end
 
 -- * ---------- Expiry ----------
 
-local function purgeExpired()
-    local rows = MySQL.query.await("SELECT id, discordid, fivemid, tier FROM tier_subs WHERE last_updated < NOW() - INTERVAL ? DAY",
-        { Config.SubExpiryDays }) or {}
+--- Deletes sub rows, takes the role away (unless another of their accounts still has that tier) and logs
+local function removeSubs(rows, why)
     if #rows == 0 then return end
     for _, sub in ipairs(rows) do
         MySQL.update.await("DELETE FROM tier_subs WHERE id = ?", { sub.id })
@@ -221,18 +220,71 @@ local function purgeExpired()
             end
             if not still then removeTierRole(discordid, tier and tier.discordRole) end
         end
-        print(("[ez_donations] %s sub expired (tebex %s, discord %s)"):format(sub.tier, tostring(sub.fivemid), tostring(discords[1])))
+        print(("[ez_donations] %s sub ended (%s) (tebex %s, discord %s)"):format(sub.tier, why, tostring(sub.fivemid), tostring(discords[1])))
         Log({
-            title = "Subscription expired: " .. (tier and tier.label or sub.tier),
+            title = "Subscription ended: " .. (tier and tier.label or sub.tier),
             color = Config.LogColors.expired,
             fields = {
                 { name = "Tebex / Cfx.re ID", value = sub.fivemid and ("`" .. sub.fivemid .. "`") or "-", inline = true },
                 { name = "Discord", value = discords[1] and ("<@" .. discords[1] .. ">") or "-", inline = true },
+                { name = "Why", value = why, inline = true },
             },
         })
     end
-    print(("[ez_donations] removed %d expired subscription(s)"):format(#rows))
 end
+
+local function purgeExpired()
+    local rows = MySQL.query.await("SELECT id, discordid, fivemid, tier FROM tier_subs WHERE last_updated < NOW() - INTERVAL ? DAY",
+        { Config.SubExpiryDays }) or {}
+    removeSubs(rows, ("not renewed for %d days"):format(Config.SubExpiryDays))
+end
+
+-- * ---------- Tebex expiry command (server console only) ----------
+-- subexpire {"code":"{transaction}","tier":"diamond","id":"{id}"}
+-- Put it on the subscription package as the EXPIRY command: ends the sub (and role) when Tebex says it ended.
+-- A sub that was paid for recently with another code is kept: that's a new purchase or renewal, not this one.
+RegisterCommand("subexpire", function(source, args, raw)
+    if source ~= 0 then return print("[ez_donations] subexpire can only be run from the server console") end
+    if not AwaitDatabase() then return print("^1[ez_donations] subexpire: database not ready^7") end
+
+    local okJson, data = pcall(json.decode, args[1] or "")
+    if not okJson or type(data) ~= "table" then
+        okJson, data = pcall(json.decode, raw:match("^%S+%s+(.+)$") or "")
+    end
+    local fivemid = okJson and type(data) == "table" and tonumber(data.id)
+    if not fivemid or not data.tier then
+        return print('[ez_donations] usage: subexpire {"code":"{transaction}","tier":"diamond","id":"{id}"}')
+    end
+    fivemid = tostring(math.floor(fivemid))
+
+    local row = MySQL.single.await([[
+        SELECT id, discordid, fivemid, tier, code, TIMESTAMPDIFF(DAY, last_updated, NOW()) AS age
+        FROM tier_subs WHERE fivemid = ? AND tier = ?
+    ]], { fivemid, data.tier })
+    if not row then
+        return print(("[ez_donations] subexpire: no %s sub for Tebex account %s (already gone)"):format(data.tier, fivemid))
+    end
+
+    local sameCode = data.code and row.code and tostring(data.code) == tostring(row.code)
+    local age = tonumber(row.age) or 0
+    if not sameCode and age < Config.SubExpireMinAge then
+        print(("[ez_donations] subexpire: kept %s sub for %s, it was paid %d day(s) ago with another code (new purchase / renewal)"):format(data.tier, fivemid, age))
+        Log({
+            title = "Subscription expiry skipped",
+            color = Config.LogColors.sub,
+            description = "Tebex ended an older subscription, but this account paid for the same tier more recently, so it was kept.",
+            fields = {
+                { name = "Tier", value = tostring(data.tier), inline = true },
+                { name = "Tebex / Cfx.re ID", value = "`" .. fivemid .. "`", inline = true },
+                { name = "Ended code", value = "`" .. tostring(data.code) .. "`", inline = true },
+                { name = "Current code", value = "`" .. tostring(row.code) .. "`", inline = true },
+                { name = "Last paid", value = age .. " day(s) ago", inline = true },
+            },
+        })
+        return
+    end
+    removeSubs({ row }, "Tebex expiry")
+end, true)
 
 CreateThread(function()
     if not AwaitDatabase() then return end

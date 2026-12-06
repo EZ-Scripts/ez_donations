@@ -32,7 +32,9 @@ Config.MaxCharSlots = 5         -- charslot / addchar purchases stop here
 --   monthly     cash / gold waiting to be collected after every subredeem (each month's renewal)
 --   queue       priority in the connection queue (higher joins first) and the colour of the tier name
 --               colours: default | accent | good | warning | attention | light
-Config.SubExpiryDays = 33     -- a sub that hasn't been renewed for this many days is removed (checked hourly)
+Config.SubExpiryDays = 33     -- safety net: a sub that hasn't been renewed for this many days is removed (checked hourly)
+Config.SubExpireMinAge = 25   -- subexpire (Tebex expiry command) skips a sub paid for in the last this-many days
+                              -- unless the code matches, so a cancel + instant re-buy keeps the new sub
 
 Config.Tiers = {
     emerald = {

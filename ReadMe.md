@@ -43,10 +43,14 @@ they expire.
 ```
 tebexredeem {"code":"{transaction}","type":"gold","value":"50","id":"{id}"}
 subredeem   {"code":"{transaction}","tier":"diamond","id":"{id}"}
+subexpire   {"code":"{transaction}","tier":"diamond","id":"{id}"}
 ```
 
 - Put `subredeem` on the subscription package as the **initial and renewal** command: each run renews the sub and
-  adds that month's reward. Subs not renewed for `Config.SubExpiryDays` are removed (hourly) and the role taken away.
+  adds that month's reward.
+- Put `subexpire` on it as the **expiry** command: the sub and role end when Tebex ends it. A sub paid for in the last
+  `Config.SubExpireMinAge` days with a different code is kept (cancel + instant re-buy keeps the new one).
+- Safety net: subs not renewed for `Config.SubExpiryDays` are removed (hourly) and the role taken away.
 - `"autoredeem":"true"` runs packages that need nobody in game (`vpnaccess`) straight away; anything else waits.
 - Types: `gold`, `cash`, `bundle` (value = a `Config.Bundles` name), `reborn`, `addphonograph`, `inventoryincrease`,
   `charslot`, `addchar`, `pedscale`, `namechange`, `vpnaccess`, `test`.
