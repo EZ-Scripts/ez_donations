@@ -28,6 +28,20 @@ local Recent = {}   -- [key] = expires   players who dropped from the server (re
 
 local advertIndex, advertNext = 1, 0
 
+-- hardcap (Cfx default resource) turns players away when the server is full, before they can queue.
+-- The queue does that job, so keep hardcap from starting and stop it if it's already running.
+AddEventHandler("onResourceStarting", function(resource)
+    if resource == "hardcap" then CancelEvent() return end
+end)
+
+CreateThread(function()
+    Wait(2000)
+    if GetResourceState("hardcap") == "started" then
+        StopResource("hardcap")
+        DebugPrint("Hardcap has been stopped")
+    end
+end)
+
 local function debug(...)
     if Config.Debug then print("^3[ez_donations queue]^7", ...) end
 end
