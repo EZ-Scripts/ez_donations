@@ -1,59 +1,68 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redeem</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rye&family=IM+Fell+English+SC:ital@0;1&display=swap" rel="stylesheet">
+    <title>ez_donations</title>
+    <script>
+        // The shared ez look (ez_ui): nui://ez_ui/ in game, the ez_ui folder next door in a browser preview
+        window.EZ_UI = typeof GetParentResourceName === "function" ? "nui://ez_ui/" : "../../ez_ui/";
+        document.write('<link rel="stylesheet" href="' + EZ_UI + 'ez.css">');
+        document.write('<script src="' + EZ_UI + 'ez.js"><\/script>');
+    </script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="overlay">
-        <div id="card">
-            <div class="outer-frame">
-                <div class="inner-frame">
 
-                    <div class="seal-wrap">
-                        <div class="seal">✦</div>
+<div id="app" class="hidden">
+    <section class="window">
+        <div class="window__bg"></div>
+        <div class="window__smudge"></div>
+        <div class="window__inner">
+            <header class="header">
+                <div class="header__side">
+                    <div class="who">
+                        <span class="subtitle">Collecting on <span id="who-id"></span></span>
+                        <b id="who">-</b>
                     </div>
-
-                    <div class="header">
-                        <span class="sub-label">Bright Falls Roleplay</span>
-                        <div class="divider"><span>✦</span></div>
-                        <h1 class="main-title">Redeem Donation</h1>
-                        <div class="divider"><span>✦</span></div>
-                    </div>
-
-                    <p class="desc">
-                        Present your Tebex transaction code<br>
-                        to claim your rightful reward.
-                    </p>
-
-                    <div class="input-section">
-                        <label class="input-label" for="codeInput">Transaction Code</label>
-                        <input
-                            type="text"
-                            id="codeInput"
-                            placeholder="tbx-xxxxxxxxxx-xxxxx"
-                            maxlength="60"
-                            autocomplete="off"
-                            spellcheck="false"
-                        >
-                    </div>
-
-                    <div class="buttons">
-                        <button id="cancelBtn" class="btn btn-cancel">Decline</button>
-                        <button id="redeemBtn" class="btn btn-redeem">Redeem</button>
-                    </div>
-
-                    <div class="footer">✦ &nbsp; https://www.dawmecorp.com/ &nbsp; ✦</div>
-
                 </div>
-            </div>
+                <div class="header__title"><h1>Purchases</h1></div>
+                <div class="header__side header__side--right">
+                    <span id="tier" class="chip chip--gold hidden"></span>
+                    <button id="close-btn" class="close framed" aria-label="Close">&#x2715;</button>
+                </div>
+            </header>
+            <div class="divider"></div>
+
+            <main class="body purchases">
+                <div id="notice" class="banner banner--dim hidden"></div>
+
+                <div class="box waiting">
+                    <div class="row row--between">
+                        <h2>Waiting for you</h2>
+                        <span id="count" class="hint"></span>
+                    </div>
+                    <div id="list" class="items scroll"></div>
+                </div>
+
+                <div class="box code-box">
+                    <label class="field" for="code">Have a transaction code?
+                        <div class="row">
+                            <input id="code" class="input code" type="text" placeholder="tbx-xxxxxxxxxxxxxx-xxxxxx"
+                                   maxlength="100" spellcheck="false" autocomplete="off">
+                            <button id="redeem-btn" class="btn btn--primary">Redeem</button>
+                        </div>
+                    </label>
+                    <span class="hint">For gifted purchases. Subscriptions can't be redeemed by code: they come to the Cfx.re account that bought them.</span>
+                </div>
+
+                <div id="result" class="result hidden"></div>
+                <div class="site hint" id="site"></div>
+            </main>
         </div>
-    </div>
-    <script src="script.js"></script>
+    </section>
+</div>
+<div id="toasts" class="toasts"></div>
+
+<script src="app.js"></script>
 </body>
 </html>

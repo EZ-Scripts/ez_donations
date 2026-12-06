@@ -1,0 +1,16 @@
+Lang = {
+    noCharacter     = "Pick a character first",
+    busy            = "Hold on, your last claim is still going through",
+    cooldown        = "Wait a few seconds before trying another code",
+    emptyCode       = "Enter your transaction code",
+    invalidCode     = "That code isn't valid or has already been redeemed",
+    unknownType     = "This purchase can't be collected in game. Contact an admin with your code",
+    failed          = "Something went wrong. Your purchase is still waiting, contact an admin if it keeps happening",
+    gone            = "That purchase isn't waiting for you any more",
+    redeemed        = "Purchase collected",
+    subLoginOnly    = "%s subscriptions can't be redeemed with a code. Sign in to Cfx.re in your RedM settings with the account you bought it on, then rejoin: it will show up here",
+    charId          = "Your Character ID is %s",
+    noCharId        = "Pick a character first to see its ID",
+    charIdHelp      = "Show your character ID",
+    redeemHelp      = "Collect your Tebex purchases",
+}

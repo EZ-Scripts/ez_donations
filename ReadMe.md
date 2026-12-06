@@ -1,235 +1,80 @@
-# EZ Donations - Tebex Integration for RedM/VORP
+# ez_donations
 
-A donation system for RedM servers using VORP Core that integrates with Tebex to handle automated redemption of purchased items.
+Bright Falls donations: Tebex purchases redeemed in game, tier subscriptions, and the priority connection queue.
 
-## Features
+Needs `ez_ui`, `jo_libs`, `vorp_core`, `vorp_inventory`, `oxmysql`. Optional: `ez_discord` (tier roles, queue role
+priority), `ez_logs` (log player block), `kd_stable` (bundle wagons).
 
-- **Automated Redeem System**: Players can redeem Tebex purchase codes in-game
-- **Multiple Redeem Types**: Supporter status, gold currency, reborn tokens, name changes, and character slots
-- **Discord Integration**: Automatic notifications for purchases and redemptions
-- **Database Storage**: Secure storage of redeem codes and user data
-- **Auto-Redeem Support**: Optional automatic redemption for certain items
+## Files
 
-## Installation
+| | |
+|---|---|
+| `shared/config.lua` | the only config players download: window command, `/mycharid`, website line |
+| `server/config.lua` | webhooks, **tiers**, **bundles**, expiry, queue |
+| `server/database.lua` | creates / updates the tables (only adds, never drops) and expires unclaimed purchases |
+| `server/accounts.lua` | Tebex (Cfx.re) account <-> Discord links |
+| `server/actions.lua` | what each Tebex package type does, and how it reads in the window |
+| `server/redeem.lua` | `tebexredeem`, the Purchases window (collect / code) |
+| `server/subscriptions.lua` | `subredeem`, sub expiry, tier exports |
+| `server/queue.lua` | connection queue |
 
-1. Ensure you have the following dependencies installed:
-   - `oxmysql` or `mysql-async`
-   - `vorp_core`
+Webhooks go in `webhooks.cfg`: `ez_donations_webhook` and (optional) `ez_donations_queue_webhook`.
 
-2. Place the `ez_donations` folder in your server's `resources/[scripts]/[ez]/` directory
+## How purchases reach a player
 
-3. Add the following to your `server.cfg`:
-   ```
-   ensure ez_donations
-   ```
+Tebex only gives us the buyer's Cfx.re account ID (`{id}`). Everything is stored under it:
 
-4. Rename `config.example.lua` to `config.lua` and configure your Discord webhooks and settings in `config.lua`
+1. `tebexredeem` / `subredeem` store the purchase or monthly reward as **waiting** for that account.
+2. The player opens **Purchases** (bank teller, or `Config.Command`) and presses **Collect**: it goes onto the
+   character they're playing. Unclaimed items expire after `Config.UnclaimedExpiryDays` (90).
+3. Players logged in to Cfx.re in RedM see their purchases automatically. Others (or gifts) type the transaction
+   code from the receipt. Subscription rewards are the exception: they can't be collected by code.
 
-## Configuration
+**Subscriptions** belong to the buyer and can't be gifted. The Tebex account is linked to a player's Discord ID only
+when they join logged in to that Cfx.re account (a later login to the same account moves the link). A sub's code
+does nothing in the code box, and its monthly rewards (`owner_only`) only show in the buyer's own list.
 
-Edit `config.lua` to customize:
-- Command name for redeeming codes
-- Discord webhook URLs
-- Server profile information
+After that the tier works everywhere through Discord (queue, vorp_inventory, ez_animation, kd_stable, the role).
+Tier roles are given on link and checked again each time they join. Older Discord-only sub rows keep working until
+they expire.
 
-## Adding New Redeem Actions
+## Tebex commands (server console)
 
-### Step 1: Add the Function to Config.lua
+```
+tebexredeem {"code":"{transaction}","type":"gold","value":"50","id":"{id}"}
+subredeem   {"code":"{transaction}","tier":"diamond","id":"{id}"}
+```
 
-In the `Config.RedeemActions` table, add your new redeem type:
+- Put `subredeem` on the subscription package as the **initial and renewal** command: each run renews the sub and
+  adds that month's reward. Subs not renewed for `Config.SubExpiryDays` are removed (hourly) and the role taken away.
+- `"autoredeem":"true"` runs packages that need nobody in game (`vpnaccess`) straight away; anything else waits.
+- Types: `gold`, `cash`, `bundle` (value = a `Config.Bundles` name), `reborn`, `addphonograph`, `inventoryincrease`,
+  `charslot`, `addchar`, `pedscale`, `namechange`, `vpnaccess`, `test`.
+- Collecting deletes the row first, so nothing can be collected twice. If giving fails (full pockets...) it goes
+  back unchanged.
+
+## Adding things
+
+- **Bundle**: add it to `Config.Bundles`, then a Tebex package with type `bundle` and the bundle's name as value.
+- **Tier**: add it to `Config.Tiers` (label, rank, Discord role, monthly, queue priority).
+- **Package type**: `Actions.<type> = function(ctx) ... return ok, message end` and a `Describe.<type>` line in
+  `server/actions.lua`. `ctx = { src, identity = { user, character, charId, name }, value, fivemid, code }`.
+
+## Exports
 
 ```lua
-Config.RedeemActions = {
-    -- Existing actions...
-    
-    your_new_action = function(character, value, fivemid, src)
-        -- Your custom logic here
-        
-        -- Always validate inputs
-        if not character then
-            print("Error: character is nil")
-            return false, "Character is nil. Contact server admin."
-        end
-        
-        if not src then
-            print("Error: src is nil")
-            return false, "Source is nil. Contact server admin."
-        end
-        
-        value = tonumber(value) or 0
-        
-        -- Example: Give an item to the player
-        exports.vorp_inventory:addItem(src, "your_item", value or 1)
-        
-        -- Log the action
-        print("Added " .. value .. " of your_item to character ID " .. character.charIdentifier)
-        
-        -- Return success status and message
-        return true, "Successfully added " .. value .. " of your_item"
-    end,
-}
+exports.ez_donations:GetSubscriptionByDiscordId(discordId) -- { tier = "diamond", rank = 4 } / { tier = "none", rank = 0 }
+exports.ez_donations:GetSubscriptionByCharId(charId)
+exports.ez_donations:GetSubscriptionBySource(src)
+exports.ez_donations:GetSubscriptionByFivemId(fivemId)
+exports.ez_donations:GetTiers()                            -- { [name] = { label, rank, discordRole } }
+exports.ez_donations:GetQueueSize()
+exports.ez_donations:GetQueue()
 ```
 
-### Step 2: Function Parameters
+## Queue
 
-Each redeem action function receives these parameters:
-
-- `character`: The VORP character object (contains character data and methods)
-- `value`: The value/amount from the Tebex purchase
-- `fivemid`: The buyer's FiveM identifier
-- `src`: The player's server source ID
-
-### Step 3: Return Values
-
-Always return two values:
-- `success` (boolean): true if the action succeeded, false if it failed
-- `message` (string): Description of what happened (shown to player and logged)
-
-### Step 4: Common Patterns
-
-#### Giving Items
-```lua
-exports.vorp_inventory:addItem(src, "item_name", quantity)
-```
-
-#### Adding Currency
-```lua
-character.addCurrency(currency_type, amount) -- 0 = cash, 1 = gold
-```
-
-#### Database Operations
-```lua
-MySQL.Async.execute("UPDATE table SET column = @value WHERE id = @id", {
-    ["@value"] = value,
-    ["@id"] = character.charIdentifier
-})
-```
-
-#### Player Notifications
-```lua
--- This is handled automatically, but you can add custom ones:
-TriggerClientEvent("vorp:TipRight", src, "Custom message", 5000)
-```
-
-## Tebex Integration
-
-### Setting Up Tebex Commands
-
-1. In your Tebex panel, go to **Game Servers** → **Commands**
-
-2. Create a new command with this format:
-   ```
-   tebexredeem {"code":"{transaction}","type":"your_action_name","value":{price},"id":"{id}","quantity":"1","autoredeem":"false"}
-   ```
-   Example:
-   ```
-   tebexredeem {"code": "{transaction}", "type": "namechange", "value": "{forename} {surname}", "quantity": "1", "id": "{id}"}
-   ```
-
-### Command Parameters Explained
-
-- `code`: Unique transaction ID from Tebex
-- `type`: Must match your action name in `Config.RedeemActions`
-- `value`: The amount/value to give (usually the price or a fixed amount)
-- `id`: The buyer's FiveM identifier
-- `quantity`: Number of items purchased (multiplied with value)
-- `autoredeem`: "true" for immediate redemption, "false" to require manual redemption. Character is nil.
-
-### Example Tebex Commands
-
-#### Supporter Status (Auto-redeem)
-```
-tebexredeem {"code":"{transaction_id}","type":"supporter","value":1,"id":"{steam_id}","quantity":{quantity},"autoredeem":"true"}
-```
-
-#### Gold Currency (Manual redeem)
-```
-tebexredeem {"code":"{transaction_id}","type":"gold","value":100,"id":"{steam_id}","quantity":{quantity},"autoredeem":"false"}
-```
-
-#### Custom Item
-```
-tebexredeem {"code":"{transaction_id}","type":"your_new_action","value":5,"id":"{steam_id}","quantity":{quantity},"autoredeem":"false"}
-```
-
-## Usage
-
-### For Players
-Players can redeem their purchase codes using:
-```
-/redeem <code>
-```
-
-### For Admins
-Admins can manually add redeem codes via server console:
-```
-tebexredeem <json_data>
-```
-
-## Database Tables
-
-The script automatically creates these tables:
-- `redeem`: Stores pending redeem codes
-- `supporter`: Stores supporter status (if using supporter system)
-
-## Discord Integration
-
-Configure webhooks in `config.lua`:
-- `purchase`: Notifies when new codes are added
-- `redeem`: Notifies when codes are redeemed
-
-## Troubleshooting
-
-### Common Issues
-
-1. **"Character is nil" error**: Player isn't spawned or character isn't loaded
-2. **"Source is nil" error**: Issue with player connection or server state
-3. **"Invalid redeem type"**: Action name doesn't match config
-4. **MySQL errors**: Check database connection and table permissions
-
-### Debug Tips
-
-- Check server console for detailed error messages
-- Verify Tebex command format matches exactly
-- Test with manual console commands first
-- Check Discord webhooks are receiving messages
-
-## Example: Adding a Vehicle Redeem Action
-
-```lua
-vehicle_spawn = function(character, value, fivemid, src)
-    if not character then
-        return false, "Character is nil. Contact server admin."
-    end
-    
-    if not src then
-        return false, "Source is nil. Contact server admin."
-    end
-    
-    -- Value should be the vehicle model name
-    local vehicleModel = tostring(value)
-    
-    -- Get player position
-    local playerCoords = GetEntityCoords(GetPlayerPed(src))
-    
-    -- Spawn vehicle (you'll need a vehicle spawning resource)
-    -- This is just an example - adjust for your server's vehicle system
-    TriggerEvent("your_vehicle_system:spawnVehicle", src, vehicleModel, playerCoords)
-    
-    print("Spawned vehicle " .. vehicleModel .. " for character ID " .. character.charIdentifier)
-    return true, "Vehicle " .. vehicleModel .. " spawned successfully!"
-end,
-```
-
-Then in Tebex:
-```
-tebexredeem {"code":"{transaction_id}","type":"vehicle_spawn","value":"horse_morgan","id":"{steam_id}","quantity":1,"autoredeem":"false"}
-```
-
-## Support
-
-For issues or questions:
-1. Check the server console for error messages
-2. Verify your configuration matches the examples
-3. Test with simple actions first before complex ones
-4. Make sure all dependencies are properly installed and running
+Priority = the best of: tier (database, or the tier's Discord role), `Config.Queue.Roles`, `Config.Queue.Aces`, and a
+reconnect bonus for players who just dropped. Higher joins first; ties keep join order. Discord being down never
+blocks anyone (role lookup gives up after `DiscordTimeout`). Every player sees the card for at least `MinCardTime`.
+`queuelist` (console / ace `command.queuelist`) prints the queue. Only run one queue: remove `outsider_queue`.

@@ -1,32 +1,53 @@
-fx_version "cerulean"
-game "rdr3"
-rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aware my resources *will* become incompatible once RedM ships.'
+fx_version 'cerulean'
+games {'rdr3'}
 lua54 'yes'
+
+rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aware my resources *will* become incompatible once RedM ships.'
+
+name 'ez_donations'
 author 'Rayaan Uddin'
-description 'Tebex donation system for RedM using VORP'
-version '1.0'
+version '2.0.0'
+description 'Bright Falls donations: Tebex purchases redeemed in game, tier subscriptions and the priority connection queue'
 
 ui_page 'html/index.html'
 
 files {
     'html/index.html',
     'html/style.css',
-    'html/script.js'
+    'html/app.js',
 }
 
-shared_script {'config.lua'}
+jo_libs {
+    'callback',
+    'notification',
+}
 
-server_script {
+shared_scripts {
+    '@jo_libs/init.lua',
+    'shared/config.lua',
+    'shared/lang.lua',
+}
+
+client_scripts {
+    'client/main.lua',
+}
+
+server_scripts {
     '@oxmysql/lib/MySQL.lua',
-    'sconfig.lua',
-    'server/*.lua'
-}
-
-client_script {
-    'client/*.lua'
+    'server/config.lua',
+    'server/framework.lua',
+    'server/database.lua',
+    'server/actions.lua',
+    'server/accounts.lua',
+    'server/subscriptions.lua',
+    'server/redeem.lua',
+    'server/queue.lua',
 }
 
 dependencies {
-    'mysql-async',
-    'vorp_core'
+    'ez_ui',
+    'jo_libs',
+    'vorp_core',
+    'vorp_inventory',
+    'oxmysql',
 }
