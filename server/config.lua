@@ -187,7 +187,7 @@ Config.Queue = {
         ignoreReasons = { "kick", "ban" },
     },
 
-    -- Tier priority comes from Config.Tiers (database first, the tier's Discord role as a fallback).
+    -- Tier priority comes from Config.Tiers and tier_subs only (a tier role without a sub gives nothing).
     -- These are the other Discord roles that get priority (needs ez_discord). Higher joins first.
     Roles = {
         ["1244743128020287569"] = { label = "Owner",          priority = 100, color = "attention" },

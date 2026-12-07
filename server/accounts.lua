@@ -65,23 +65,49 @@ function LinkAccount(fivemid, discordid, how)
     return true
 end
 
--- * ---------- On join: link, then hand out any tier roles they're missing ----------
+-- * ---------- On join: link, then make their tier roles match tier_subs ----------
+-- tier_subs is the truth: missing tier roles are given, tier roles without an active sub are taken away.
+-- Only tier roles (Config.Tiers) are touched, and nothing is taken if the database lookup failed.
 
 local function syncRoles(src, ids)
     if not ids.discord or GetResourceState("ez_discord") ~= "started" then return end
-    local tiers = ActiveTiersFor(ids)
-    if #tiers == 0 then return end
+    local okLookup, tiers = LookupTiers(ids)
+    if not okLookup then return DebugPrint("role sync skipped for " .. ids.discord .. ": database lookup failed") end
     local ok, member = pcall(function() return exports.ez_discord:GetMemberCacheBySource(src) end)
     if not ok or not member or not member.roles then return end
-    local has = {}
+
+    local has, active = {}, {}
     for _, role in ipairs(member.roles) do has[tostring(role)] = true end
-    for _, name in ipairs(tiers) do
-        local role = Config.Tiers[name] and Config.Tiers[name].discordRole
-        if role and not has[role] then
-            AddTierRole(ids.discord, role)
-            DebugPrint(("gave %s role to %s"):format(name, ids.discord))
+    for _, name in ipairs(tiers) do active[name] = true end
+
+    local given, taken = {}, {}
+    for name, tier in pairs(Config.Tiers) do
+        local role = tier.discordRole and tostring(tier.discordRole)
+        if role then
+            if active[name] and not has[role] then
+                AddTierRole(ids.discord, role)
+                given[#given + 1] = tier.label
+            elseif not active[name] and has[role] then
+                RemoveTierRole(ids.discord, role)
+                taken[#taken + 1] = tier.label
+            end
         end
     end
+    if #given == 0 and #taken == 0 then return end
+
+    -- ez_discord keeps members cached: refresh so other scripts see the new roles
+    pcall(function() exports.ez_discord:GetMemberBySource(src) end)
+    DebugPrint(("role sync %s: gave %s, took %s"):format(ids.discord, table.concat(given, ", "), table.concat(taken, ", ")))
+    Log({
+        title = "Tier roles synced",
+        color = Config.LogColors.sub,
+        fields = {
+            { name = "Discord", value = "<@" .. ids.discord .. ">", inline = true },
+            { name = "Given", value = #given > 0 and table.concat(given, ", ") or "-", inline = true },
+            { name = "Taken (no active sub)", value = #taken > 0 and table.concat(taken, ", ") or "-", inline = true },
+        },
+        src = src,
+    })
 end
 
 AddEventHandler("playerJoining", function()

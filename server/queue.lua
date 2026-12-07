@@ -8,12 +8,6 @@ if not Config.Queue or not Config.Queue.Enabled then return end
 local Cfg = Config.Queue
 local Card = Cfg.Card
 
--- A tier's Discord role also counts as that tier (when the database has no row for them)
-local TierByRole = {}
-for name, tier in pairs(Config.Tiers) do
-    if tier.discordRole then TierByRole[tier.discordRole] = name end
-end
-
 local function tierPriority(name)
     local tier = Config.Tiers[name]
     if not tier or not tier.queue then return nil end
@@ -123,14 +117,13 @@ local function resolvePriority(src, ids, key)
         end
     end
 
-    -- Discord roles (staff, USMO, medical...) and role-based tier fallback
+    -- Discord roles (staff, USMO, medical...). Tier priority only comes from tier_subs above.
     if ids.discord then
         local member = discordMember(src)
         if member and member.roles then
             for _, role in ipairs(member.roles) do
                 role = tostring(role)
                 consider(Cfg.Roles[role])
-                if TierByRole[role] then consider(tierPriority(TierByRole[role]), TierByRole[role]) end
             end
         end
     end

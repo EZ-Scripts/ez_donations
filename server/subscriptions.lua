@@ -18,7 +18,7 @@ function AddTierRole(discordid, role)
     pcall(function() exports.ez_discord:addGuildMemberRole(tostring(discordid), role) end)
 end
 
-local function removeTierRole(discordid, role)
+function RemoveTierRole(discordid, role)
     if not discordid or not role or GetResourceState("ez_discord") ~= "started" then return end
     pcall(function() exports.ez_discord:removeGuildMemberRole(tostring(discordid), role) end)
 end
@@ -74,6 +74,14 @@ function ActiveTiersFor(ids)
     return cached(key .. (ids.fivem and ("|" .. ids.fivem) or ""), function()
         return tiersFor(FivemIdsFor(ids), ids.discord)
     end).tiers
+end
+
+--- Fresh lookup (no cache) that says whether it worked: ok, { tier names }.
+--- Used before taking roles away, so a database error can never strip anyone's roles.
+function LookupTiers(ids)
+    local ok, names = pcall(function() return tiersFor(FivemIdsFor(ids), ids.discord) end)
+    if not ok then return false, {} end
+    return true, names
 end
 
 --- Best tier for a player's identifiers: { tier, rank }
@@ -218,7 +226,7 @@ local function removeSubs(rows, why)
             for _, name in ipairs(ActiveTiersFor({ discord = discordid })) do
                 if name == sub.tier then still = true end
             end
-            if not still then removeTierRole(discordid, tier and tier.discordRole) end
+            if not still then RemoveTierRole(discordid, tier and tier.discordRole) end
         end
         print(("[ez_donations] %s sub ended (%s) (tebex %s, discord %s)"):format(sub.tier, why, tostring(sub.fivemid), tostring(discords[1])))
         Log({
