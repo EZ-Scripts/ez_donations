@@ -8,11 +8,25 @@
 local Busy = {}      -- [src] = true while their claim runs
 local Cooldown = {}  -- [src] = os.time() they can try again after an invalid code
 
-local COLUMNS = "id, code, type, value, fivemid, label, owner_only, created_at"
+-- created_at comes back as text: oxmysql turns DATETIME into a millisecond number, which MySQL won't take back
+local COLUMNS = "id, code, type, value, fivemid, label, owner_only, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at"
 
+--- Puts a claimed row back exactly as it was. If even that fails, the whole row is printed and logged so an
+--- admin can restore it by hand: a purchase must never just disappear.
 local function giveBack(row)
-    MySQL.insert.await("INSERT INTO redeem (id, code, type, value, fivemid, label, owner_only, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        { row.id, row.code, row.type, row.value, row.fivemid, row.label, row.owner_only or 0, row.created_at })
+    local ok, err = pcall(function()
+        MySQL.insert.await("INSERT INTO redeem (id, code, type, value, fivemid, label, owner_only, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, NOW()))",
+            { row.id, row.code, row.type, row.value, row.fivemid, row.label, tonumber(row.owner_only) or (row.owner_only == true and 1) or 0, row.created_at })
+    end)
+    if ok then return true end
+    local dump = json.encode({ id = row.id, code = row.code, type = row.type, value = row.value, fivemid = row.fivemid, label = row.label, owner_only = row.owner_only })
+    print(("^1[ez_donations] COULD NOT PUT A PURCHASE BACK, restore it by hand: %s (%s)^7"):format(dump, tostring(err)))
+    Log({
+        title = "Purchase could not be put back",
+        color = Config.LogColors.failed,
+        description = "Restore this row in the `redeem` table by hand:\n```json\n" .. dump .. "\n```",
+    })
+    return false
 end
 
 local function ownerOnly(row)
@@ -60,7 +74,7 @@ local function giveRows(src, identity, rows, how)
             giveBack(row)
             errors[#errors + 1] = message or Lang.failed
         end
-        logClaim(src, identity, row, ok, message, how)
+        pcall(logClaim, src, identity, row, ok, message, how)
     end
     return given, errors
 end
@@ -176,18 +190,26 @@ jo.callback.register("ez_donations:server:purchases", function(src)
     return purchasesFor(src)
 end)
 
-jo.callback.register("ez_donations:server:claim", function(src, id)
-    local result = claimOne(src, id)
+--- Always answers the window, even if something breaks halfway (otherwise it waits forever)
+local function answer(src, fn, arg)
+    local ok, result = pcall(fn, src, arg)
+    if not ok then
+        print(("^1[ez_donations] claim failed for player %s: %s^7"):format(tostring(src), tostring(result)))
+        Busy[src] = nil
+        result = { ok = false, error = Lang.failed }
+    end
     if result.ok then Notify(src, Lang.redeemed, true) end
-    result.list = purchasesFor(src)
+    local okList, list = pcall(purchasesFor, src)
+    result.list = okList and list or nil
     return result
+end
+
+jo.callback.register("ez_donations:server:claim", function(src, id)
+    return answer(src, claimOne, id)
 end)
 
 jo.callback.register("ez_donations:server:redeem", function(src, code)
-    local result = claimCode(src, code)
-    if result.ok then Notify(src, Lang.redeemed, true) end
-    result.list = purchasesFor(src)
-    return result
+    return answer(src, claimCode, code)
 end)
 
 AddEventHandler("playerDropped", function()
