@@ -2,7 +2,7 @@
 
 Bright Falls donations: Tebex purchases redeemed in game, tier subscriptions, and the priority connection queue.
 
-Needs `ez_ui`, `jo_libs`, `vorp_core`, `vorp_inventory`, `oxmysql`. Optional: `ez_discord` (tier roles, queue role
+Needs `ez_bridge`, `jo_libs`, `vorp_core`, `vorp_inventory`, `oxmysql`. Optional: `ez_discord` (tier roles, queue role
 priority), `ez_logs` (log player block), `kd_stable` (bundle wagons).
 
 ## Files

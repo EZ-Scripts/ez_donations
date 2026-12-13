@@ -45,7 +45,7 @@ server_scripts {
 }
 
 dependencies {
-    'ez_ui',
+    'ez_bridge',
     'jo_libs',
     'vorp_core',
     'vorp_inventory',
