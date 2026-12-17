@@ -23,9 +23,53 @@ function RemoveTierRole(discordid, role)
     pcall(function() exports.ez_discord:removeGuildMemberRole(tostring(discordid), role) end)
 end
 
+-- * ---------- Free tiers for staff groups (Config.GroupTiers) ----------
+
+local GROUP_TTL = 60 -- seconds
+local GroupRanks = { map = {}, expires = 0 } -- map[discordid] = rank of their free tier
+
+for group, name in pairs(Config.GroupTiers or {}) do
+    if not Config.Tiers[name] then
+        print(("^1[ez_donations] Config.GroupTiers.%s: there's no tier called '%s'^7"):format(group, tostring(name)))
+    end
+end
+
+--- Rank of the free tier a Discord ID gets from its vorp groups, 0 = none.
+--- All staff are read in one query. Errors go up to the caller, so a failed lookup never takes roles away.
+local function groupRank(discordid)
+    if GroupRanks.expires <= os.time() then
+        local groups = {}
+        for group, name in pairs(Config.GroupTiers or {}) do
+            if Config.Tiers[name] then groups[#groups + 1] = group end
+        end
+        local map = {}
+        if #groups > 0 then
+            local marks, params = Placeholders(#groups), {}
+            for _ = 1, 2 do
+                for _, group in ipairs(groups) do params[#params + 1] = group end
+            end
+            local rows = MySQL.query.await(([[
+                SELECT DISTINCT c.discordid, c.`group` AS chargroup, u.`group` AS usergroup
+                FROM characters c LEFT JOIN users u ON u.identifier = c.identifier
+                WHERE c.discordid <> '' AND (c.`group` IN (%s) OR u.`group` IN (%s))
+            ]]):format(marks, marks), params)
+            if not rows then error("staff group lookup failed") end
+            for _, row in ipairs(rows) do
+                local id = tostring(row.discordid)
+                for _, group in pairs({ row.chargroup, row.usergroup }) do
+                    local tier = Config.Tiers[Config.GroupTiers[group] or ""]
+                    if tier and tier.rank > (map[id] or 0) then map[id] = tier.rank end
+                end
+            end
+        end
+        GroupRanks = { map = map, expires = os.time() + GROUP_TTL }
+    end
+    return GroupRanks.map[tostring(discordid)] or 0
+end
+
 -- * ---------- Lookups ----------
 
---- Active tier names for some Tebex accounts and/or a Discord ID (legacy rows)
+--- Active tier names for some Tebex accounts and/or a Discord ID (legacy rows, free staff tier)
 local function tiersFor(fivemids, discordid)
     local where, params = {}, {}
     if discordid then
@@ -38,9 +82,19 @@ local function tiersFor(fivemids, discordid)
     end
     if #where == 0 then return {} end
     local rows = MySQL.query.await("SELECT DISTINCT tier FROM tier_subs WHERE " .. table.concat(where, " OR "), params) or {}
-    local names = {}
+    local names, has = {}, {}
     for _, row in ipairs(rows) do
-        if Config.Tiers[row.tier] then names[#names + 1] = row.tier end
+        if Config.Tiers[row.tier] then
+            names[#names + 1] = row.tier
+            has[row.tier] = true
+        end
+    end
+    -- Staff: their free tier and every tier below it, like a bought one
+    local free = discordid and groupRank(discordid) or 0
+    if free > 0 then
+        for name, tier in pairs(Config.Tiers) do
+            if tier.rank <= free and not has[name] then names[#names + 1] = name end
+        end
     end
     return names
 end

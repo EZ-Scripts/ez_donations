@@ -66,7 +66,7 @@ function LinkAccount(fivemid, discordid, how)
 end
 
 -- * ---------- On join: link, then make their tier roles match tier_subs ----------
--- tier_subs is the truth: missing tier roles are given, tier roles without an active sub are taken away.
+-- tier_subs (+ free staff tiers, Config.GroupTiers) is the truth: missing tier roles are given, tier roles without an active sub are taken away.
 -- Only tier roles (Config.Tiers) are touched, and nothing is taken if the database lookup failed.
 
 local function syncRoles(src, ids)

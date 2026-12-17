@@ -74,6 +74,17 @@ Config.Tiers = {
     },
 }
 
+-- * ---------- Free tiers for staff ----------
+-- [vorp group] = tier name from Config.Tiers. Checks the account's group (users) and the group of any of their
+-- characters; the best tier wins, and a higher tier they pay for still counts.
+-- They get the tier's perks, queue priority and Discord roles (that tier and the ones below it, same as buying it),
+-- but NOT the monthly gold / cash. It ends when they leave the group (perks within ~10 minutes, roles next join).
+Config.GroupTiers = {
+    superadmin = "sapphire",
+    owner = "topg",
+    -- admin = "ruby",
+}
+
 -- * ---------- Bundles (redeem type "bundle", Tebex value = the bundle name) ----------
 -- items:     { item, amount } — weapons (WEAPON_*) can also have label, description, serial_number, comps (json)
 -- cash/gold: currency added   inventory: extra inventory slots   wagon: { model, name } given through kd_stable

@@ -61,6 +61,9 @@ subexpire   {"code":"{transaction}","tier":"diamond","id":"{id}"}
 
 - **Bundle**: add it to `Config.Bundles`, then a Tebex package with type `bundle` and the bundle's name as value.
 - **Tier**: add it to `Config.Tiers` (label, rank, Discord role, monthly, queue priority).
+- **Free tier for staff**: `Config.GroupTiers` (`superadmin = "sapphire"`). Goes by the vorp user or character group
+  and needs Discord linked. Gives perks, queue priority and Discord roles, not the monthly gold / cash. Not stored in
+  `tier_subs`, so it follows the group.
 - **Package type**: `Actions.<type> = function(ctx) ... return ok, message end` and a `Describe.<type>` line in
   `server/actions.lua`. `ctx = { src, identity = { user, character, charId, name }, value, fivemid, code }`.
 
