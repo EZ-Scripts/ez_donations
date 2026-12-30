@@ -281,6 +281,7 @@ local function removeSubs(rows, why)
                 if name == sub.tier then still = true end
             end
             if not still then RemoveTierRole(discordid, tier and tier.discordRole) end
+            pcall(QueueEndedLetter, discordid, sub.tier) -- server/letters.lua
         end
         print(("[ez_donations] %s sub ended (%s) (tebex %s, discord %s)"):format(sub.tier, why, tostring(sub.fivemid), tostring(discords[1])))
         Log({

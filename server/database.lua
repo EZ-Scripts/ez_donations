@@ -85,6 +85,18 @@ CreateThread(function()
         INDEX `discordid` (`discordid`)
     ) COLLATE='utf8mb4_general_ci' ENGINE=InnoDB]])
 
+    -- Subscription letters: what was sent for which payment, a tier that just ended, and a notification for a
+    -- player without a PO box (server/letters.lua)
+    MySQL.query.await([[CREATE TABLE IF NOT EXISTS `ez_donations_letters` (
+        `discordid` VARCHAR(32) NOT NULL,
+        `paid_at` BIGINT NOT NULL DEFAULT 0,
+        `stage` TINYINT NOT NULL DEFAULT 0,
+        `ended_rank` TINYINT NULL DEFAULT NULL,
+        `ended_at` DATETIME NULL DEFAULT NULL,
+        `notice` VARCHAR(255) NULL DEFAULT NULL,
+        PRIMARY KEY (`discordid`)
+    ) COLLATE='utf8mb4_general_ci' ENGINE=InnoDB]])
+
     DatabaseReady = true
 end)
 

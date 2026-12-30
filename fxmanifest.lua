@@ -40,6 +40,7 @@ server_scripts {
     'server/actions.lua',
     'server/accounts.lua',
     'server/subscriptions.lua',
+    'server/letters.lua',
     'server/redeem.lua',
     'server/queue.lua',
 }

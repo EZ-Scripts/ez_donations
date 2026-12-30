@@ -85,6 +85,48 @@ Config.GroupTiers = {
     -- admin = "ruby",
 }
 
+-- * ---------- Subscription letters (ez_mail) ----------
+-- To the character the subscriber played last (one with a PO box). Without a PO box or ez_mail: a notification, now
+-- or at their next login. One letter for their best tier, once per payment. Texts: Lang.letter* in shared/lang.lua.
+-- The script only sees payments, not whether someone cancelled on Tebex: the first letter goes to every subscriber.
+Config.Letters = {
+    Enabled = true,
+
+    DueSoon = true,    -- the next payment is near
+    DaysBefore = 3,    -- that many days before it
+    Missed = true,     -- the payment didn't come, the tier ends at SubExpiryDays
+    MissedDays = 1,    -- days after the payment was due. Together with a month it has to stay below SubExpiryDays
+    Ended = true,      -- the tier ended: what they lost
+    EndedWait = 5,     -- minutes, so an upgrade or an instant re-buy sends nothing
+
+    From = "Bright Falls Subscriptions",
+    Paper = "ledger",  -- parchment, linen, ledger, mourning
+    Seal = "gold",     -- crimson, black, forest, navy, gold
+
+    -- What the letters list as lost. The monthly gold and cash come from Config.Tiers. Only text: a perk is given by its
+    -- own script, so change this when a perk changes. from = the lowest tier with the perk, or values = what each
+    -- tier has (none = without a subscription; a tier that isn't listed has the one below it)
+    Perks = {
+        { text = "Priority in the queue", from = "emerald" },
+        { text = "GIFs on Discord", from = "emerald" },
+        { text = "Scenes", from = "emerald" },
+        { text = "NPC clothing you didn't buy, also in your outfits", from = "sapphire" },
+        { text = "Free clothes and colours", from = "sapphire" },
+        { text = "Premade outfits and outfit items", from = "sapphire" },
+        { text = "NPC hairstyles", from = "diamond" },
+        { text = "Saved outfits", values = { none = 30, emerald = 40, ruby = 50, sapphire = 70, diamond = 100, topg = 200 } }, -- OUTFIT_LIMITS in jo_registerFilter
+        { text = "Item shop discount", values = { sapphire = "5%", diamond = "10%", topg = "15%" } },
+        { text = "Subscriber emotes", from = "sapphire" },
+        { text = "Horse colour palette", from = "sapphire" },
+        { text = "Double item limits in your inventory", from = "sapphire" },
+        { text = "Free vehicle", values = { sapphire = "Bicycle", diamond = "Camerton", topg = "Frontier R, Camerton, Bicycle" } },
+        { text = "Free boat", values = { diamond = "Tug Boat", topg = "Guama Ship, Tug Boat" } },
+        { text = "Free fast travel", from = "diamond" },
+        { text = "House tax exemption", from = "topg" },
+        { text = "MLO home", from = "topg" },
+    },
+}
+
 -- * ---------- Bundles (redeem type "bundle", Tebex value = the bundle name) ----------
 -- items:     { item, amount } — weapons (WEAPON_*) can also have label, description, serial_number, comps (json)
 -- cash/gold: currency added   inventory: extra inventory slots   wagon: { model, name } given through kd_stable

@@ -16,6 +16,7 @@ priority), `ez_logs` (log player block), `kd_stable` (bundle wagons).
 | `server/actions.lua` | what each Tebex package type does, and how it reads in the window |
 | `server/redeem.lua` | `tebexredeem`, the Purchases window (collect / code) |
 | `server/subscriptions.lua` | `subredeem`, sub expiry, tier exports |
+| `server/letters.lua` | subscription letters: payment near, payment missing, tier ended (`Config.Letters`) |
 | `server/queue.lua` | connection queue |
 
 Webhooks go in `webhooks.cfg`: `ez_donations_webhook` and (optional) `ez_donations_queue_webhook`.
@@ -37,6 +38,14 @@ does nothing in the code box, and its monthly rewards (`owner_only`) only show i
 After that the tier works everywhere through Discord (queue, vorp_inventory, ez_animation, kd_stable, the role).
 Tier roles are given on link and checked again each time they join. Older Discord-only sub rows keep working until
 they expire.
+
+## Subscription letters
+
+Sent through `ez_mail` to the character the subscriber played last, or as a notification without a PO box: a few days
+before the next payment, when it didn't come, and when the tier ended (with what they lost, `Config.Letters.Perks`).
+One per payment, kept in `ez_donations_letters`. Never store anything in `tier_subs` for this: `last_updated` changes by
+itself on every update and counts as the payment date. An upgrade or instant re-buy sends no "ended" letter.
+Only players linked to a Discord ID can be reached. Tebex doesn't tell us about a cancellation, only about the end.
 
 ## Tebex commands (server console)
 
