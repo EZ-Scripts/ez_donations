@@ -162,6 +162,16 @@ Config.Bundles = {
         gold = 150,
         wagon = { model = 'wagonarmoured01x', name = 'Armored Wagon' },
     },
+
+    seasonal = {
+        items = {
+            { item = "consumable_golden_starburst", amount = 15},
+            { item = "cigarette_gilded_midnight", amount = 15},
+            { item = "consumable_golden_hour", amount = 15},
+        },
+        gold = 20,
+    },
+    --[[  XMAS2026
     seasonal = {
         items = {
             { item = 'WEAPON_SNIPERRIFLE_CARCANO', amount = 1, label = 'The Nutcracker', description = '"Wrapped in cheer, loaded with mischief."', serial_number = 'XMAS2026', comps = '{"STOCK_SKIN":"ez_carcano_christmas","STRAP":"COMPONENT_REPEATER_STRAP01","SIGHT_MATERIAL":"COMPONENT_LONGARM_SIGHT_MATERIAL_7","CYLINDER_MATERIAL":"COMPONENT_LONGARM_CYLINDER_MATERIAL_7","SCOPE":"COMPONENT_RIFLE_SCOPE03","CLIP":"COMPONENT_RIFLE_CARCANO_CLIP","FRAME_MATERIAL":"COMPONENT_LONGARM_FRAME_MATERIAL_7","BARREL_MATERIAL":"COMPONENT_LONGARM_BARREL_MATERIAL_7","TRIGGER_MATERIAL":"COMPONENT_LONGARM_TRIGGER_MATERIAL_10","BARREL_RIFLING":"COMPONENT_LONGARM_BARREL_RIFLING_1","SIGHT":"COMPONENT_RIFLE_CARCANO_SIGHT_WIDE"}' },
@@ -186,7 +196,7 @@ Config.Bundles = {
             { item = 'empty_present', amount = 20 },
         },
         gold = 50,
-    },
+    },]]
     --[[ 4th of July (rename to seasonal to use it)
     seasonal = {
         items = {
