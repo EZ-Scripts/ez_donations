@@ -110,6 +110,7 @@ Config.Letters = {
         { text = "Priority in the queue", from = "emerald" },
         { text = "GIFs on Discord", from = "emerald" },
         { text = "Scenes", from = "emerald" },
+        { text = "Every satchel theme, apart from the ones you bought", from = "sapphire" }, -- Config.Looks.MinRank in vorp_inventory
         { text = "NPC clothing you didn't buy, also in your outfits", from = "sapphire" },
         { text = "Free clothes and colours", from = "sapphire" },
         { text = "Premade outfits and outfit items", from = "sapphire" },
