@@ -163,6 +163,17 @@ Config.Bundles = {
         gold = 150,
         wagon = { model = 'wagonarmoured01x', name = 'Armored Wagon' },
     },
+    high_noon = {
+        items = {
+            { item = 'WEAPON_REVOLVER_NAVY_CROSSOVER', amount = 2 },
+            { item = 'melee_seraph_blade', amount = 1 },
+            { item = 'consumable_bundle_whitechampagne', amount = 50 },
+            { item = 'cigar_bundle_goldmoney', amount = 25 },
+            { item = 'medical_gold_bandage', amount = 25 },
+        },
+        gold = 100,
+        horse = { model = 'a_c_horse_arabian_redchestnut_pc', name = 'Red Arabian Horse' },
+    },
 
     seasonal = {
         items = {
