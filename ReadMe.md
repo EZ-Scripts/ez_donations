@@ -3,7 +3,7 @@
 Bright Falls donations: Tebex purchases redeemed in game, tier subscriptions, and the priority connection queue.
 
 Needs `ez_bridge`, `jo_libs`, `vorp_core`, `vorp_inventory`, `oxmysql`. Optional: `ez_discord` (tier roles, queue role
-priority), `ez_logs` (log player block), `kd_stable` (bundle wagons).
+priority), `ez_logs` (log player block), `kd_stable` (bundle horses and wagons).
 
 ## Files
 
@@ -69,6 +69,8 @@ subexpire   {"code":"{transaction}","tier":"diamond","id":"{id}"}
 ## Adding things
 
 - **Bundle**: add it to `Config.Bundles`, then a Tebex package with type `bundle` and the bundle's name as value.
+  A `horse` needs a model from kd_stable's `Config.horses` and our `kd_stable:server:AddNewHorse` event in its
+  `server/server.lua`. It is given first: if it can't be added, nothing is given and the purchase stays waiting.
 - **Tier**: add it to `Config.Tiers` (label, rank, Discord role, monthly, queue priority).
 - **Free tier for staff**: `Config.GroupTiers` (`superadmin = "sapphire"`). Goes by the vorp user or character group
   and needs Discord linked. Gives perks, queue priority and Discord roles, not the monthly gold / cash. Not stored in

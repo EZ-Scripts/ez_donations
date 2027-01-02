@@ -131,6 +131,7 @@ Config.Letters = {
 -- * ---------- Bundles (redeem type "bundle", Tebex value = the bundle name) ----------
 -- items:     { item, amount } — weapons (WEAPON_*) can also have label, description, serial_number, comps (json)
 -- cash/gold: currency added   inventory: extra inventory slots   wagon: { model, name } given through kd_stable
+-- horse:     { model, name, female = true } given through kd_stable. The model has to be in its Config.horses, which sets the stats
 Config.Bundles = {
     longhorn = {
         items = {
@@ -166,10 +167,12 @@ Config.Bundles = {
     high_noon = {
         items = {
             { item = 'WEAPON_REVOLVER_NAVY_CROSSOVER', amount = 2 },
-            { item = 'melee_seraph_blade', amount = 1 },
-            { item = 'consumable_bundle_whitechampagne', amount = 50 },
-            { item = 'cigar_bundle_goldmoney', amount = 25 },
-            { item = 'medical_gold_bandage', amount = 25 },
+            { item = 'WEAPON_MELEE_KNIFE_RUSTIC', amount = 1 },
+            { item = 'melee_seraphgunblade', amount = 1 },
+            { item = 'cigar_bundle_highnoon', amount = 25 },
+            { item = 'consumable_high_noon_shot', amount = 50 },
+            { item = 'consumable_high_noon_stew', amount = 50 },
+            { item = 'high_noon_bandage', amount = 25 },
         },
         gold = 100,
         horse = { model = 'a_c_horse_arabian_redchestnut_pc', name = 'Red Arabian Horse' },

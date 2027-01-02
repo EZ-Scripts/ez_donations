@@ -52,6 +52,22 @@ Actions.cash = function(ctx)
     return true, ("$%s cash"):format(amount)
 end
 
+local STABLE = "blackwater" -- where bundle horses and wagons are waiting
+local STABLE_WAIT = 10000   -- ms to wait for kd_stable to save a horse
+
+--- Adds a horse through kd_stable. Returns true once it's saved
+local function giveHorse(src, horse)
+    local answer, isDone = promise.new(), false
+    local function finish(ok)
+        if isDone then return end
+        isDone = true
+        answer:resolve(ok == true)
+    end
+    SetTimeout(STABLE_WAIT, finish)
+    TriggerEvent("kd_stable:server:AddNewHorse", src, STABLE, horse.model, horse.name, { female = horse.female }, finish)
+    return Citizen.Await(answer)
+end
+
 Actions.bundle = function(ctx)
     local ok, err = needPlayer(ctx)
     if not ok then return false, err end
@@ -61,15 +77,25 @@ Actions.bundle = function(ctx)
     local fits = CanCarryAll(ctx.src, bundle.items or {})
     if not fits then return false, "You can't carry everything in this bundle. Make some room and try again" end
 
+    if (bundle.horse or bundle.wagon) and GetResourceState("kd_stable") ~= "started" then
+        return false, "The stables are closed right now. Try again later"
+    end
+    -- The horse goes first: if it can't be added nothing else is given, and the purchase stays waiting
+    if bundle.horse and not giveHorse(ctx.src, bundle.horse) then
+        return false, "Your horse couldn't be added. Contact an admin if it keeps happening"
+    end
+
     local character = ctx.identity.character
     GiveAll(ctx.src, ctx.identity.charId, bundle.items or {}, ctx.code)
     if (bundle.cash or 0) > 0 then character.addCurrency(0, bundle.cash) end
     if (bundle.gold or 0) > 0 then character.addCurrency(1, bundle.gold, true) end
     if (bundle.inventory or 0) > 0 then character.updateInvCapacity(bundle.inventory) end
     if bundle.wagon then
-        TriggerEvent("kd_stable:server:AddNewWagon", ctx.src, "blackwater", bundle.wagon.model, bundle.wagon.name)
+        TriggerEvent("kd_stable:server:AddNewWagon", ctx.src, STABLE, bundle.wagon.model, bundle.wagon.name)
     end
-    return true, ("The %s bundle"):format(tostring(ctx.value))
+    local message = ("The %s bundle"):format(tostring(ctx.value))
+    if bundle.horse then message = ("%s. Your horse %s is in the Blackwater stable"):format(message, bundle.horse.name) end
+    return true, message
 end
 
 Actions.addphonograph = function(ctx)
